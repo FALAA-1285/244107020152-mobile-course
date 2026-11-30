@@ -1,0 +1,10 @@
+{
+  "before_metrics": {
+    "image_cache_bytes": 34144000,
+    "image_cache_count": 5
+  },
+  "after_metrics": {
+    "image_cache_bytes": 25676288,
+    "image_cache_count": 4
+  }
+}
