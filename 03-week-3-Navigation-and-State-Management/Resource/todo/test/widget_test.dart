@@ -6,10 +6,10 @@ import 'package:todo/main.dart';
 void main() {
   testWidgets('menambah tugas baru', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
-  
+
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    await tester.pumpAndSettle(const Duration(seconds: 1)); 
-    
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
     expect(find.text('Belum ada tugas'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.add));

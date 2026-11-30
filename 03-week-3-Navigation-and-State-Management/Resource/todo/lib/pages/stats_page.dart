@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../providers/todo_provider.dart';
 
 class StatsPage extends ConsumerWidget {
@@ -21,22 +22,33 @@ class StatsPage extends ConsumerWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('Total Tugas: ${allData.length}',
-                    style: Theme.of(context).textTheme.headlineSmall),
+                Text(
+                  'Total Tugas: ${allData.length}',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
                 const SizedBox(height: 16),
-                Text('Selesai: ${completed.length}',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: Colors.green)),
+                Text(
+                  'Selesai: ${completed.length}',
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(color: Colors.green),
+                ),
                 const SizedBox(height: 16),
-                Text('Belum Selesai: ${uncompleted.length}',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: Colors.red)),
+                Text(
+                  'Belum Selesai: ${uncompleted.length}',
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(color: Colors.red),
+                ),
               ],
             ),
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(child: Text('Error: $error', style: const TextStyle(color: Colors.red))),
+        error: (error, stack) => Center(
+          child: Text(
+            'Error: $error',
+            style: const TextStyle(color: Colors.red),
+          ),
+        ),
       ),
     );
   }

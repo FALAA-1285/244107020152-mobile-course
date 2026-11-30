@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,9 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class StatData {
   final String title;
   final String value;
-  
+
   StatData(this.title, this.value);
-  
+
   // Membantu pengecekan kesamaan saat unit testing
   @override
   bool operator ==(Object other) =>
@@ -25,7 +26,6 @@ class StatData {
 // 2. Buat Notifier menggunakan AsyncNotifier
 // AsyncNotifier digunakan karena pengambilan data API bersifat asynchronous
 class StatsNotifier extends AsyncNotifier<List<StatData>> {
-  
   // Fungsi dipisahkan agar mudah di-mock/di-override saat unit testing
   Future<List<StatData>> fetchStatsData() async {
     // Simulasi delay jaringan selama 2 detik
@@ -79,9 +79,7 @@ class StatsPage extends ConsumerWidget {
     final statsState = ref.watch(statsProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Statistik'),
-      ),
+      appBar: AppBar(title: const Text('Statistik')),
       // AsyncValue.when mewajibkan penanganan ketiga kemungkinan state:
       // data berhasil dimuat (data), error (error), dan sedang memuat (loading)
       body: statsState.when(

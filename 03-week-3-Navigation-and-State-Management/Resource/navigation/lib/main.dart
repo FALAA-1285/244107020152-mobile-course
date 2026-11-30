@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import 'pages/detail_page.dart';
 import 'pages/home_page.dart';
 
@@ -14,9 +15,8 @@ final _router = GoRouter(
       routes: [
         GoRoute(
           path: 'detail/:id',
-          builder: (context, state) => DetailPage(
-            id: state.pathParameters['id']!,
-          ),
+          builder: (context, state) =>
+              DetailPage(id: state.pathParameters['id']!),
         ),
       ],
     ),
@@ -34,4 +34,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-

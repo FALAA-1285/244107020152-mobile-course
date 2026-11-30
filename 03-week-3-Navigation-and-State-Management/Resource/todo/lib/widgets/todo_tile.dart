@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../providers/todo_provider.dart';
 
 class TodoTile extends ConsumerWidget {
@@ -17,7 +18,8 @@ class TodoTile extends ConsumerWidget {
       title: Text(
         todo.title,
         style: TextStyle(
-            decoration: todo.done ? TextDecoration.lineThrough : null),
+          decoration: todo.done ? TextDecoration.lineThrough : null,
+        ),
       ),
       trailing: IconButton(
         icon: const Icon(Icons.delete),

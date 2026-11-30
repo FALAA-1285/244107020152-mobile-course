@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../providers/todo_provider.dart';
 import '../widgets/todo_tile.dart';
 
@@ -17,10 +18,16 @@ class TodoPage extends ConsumerWidget {
             ? const Center(child: Text('Belum ada tugas'))
             : ListView.builder(
                 itemCount: todoList.length,
-                itemBuilder: (context, index) => TodoTile(todo: todoList[index]),
+                itemBuilder: (context, index) =>
+                    TodoTile(todo: todoList[index]),
               ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(child: Text('Error: $error', style: const TextStyle(color: Colors.red))),
+        error: (error, stack) => Center(
+          child: Text(
+            'Error: $error',
+            style: const TextStyle(color: Colors.red),
+          ),
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddDialog(context, ref),
@@ -44,9 +51,7 @@ class TodoPage extends ConsumerWidget {
           FilledButton(
             onPressed: () {
               if (controller.text.trim().isNotEmpty) {
-                ref
-                    .read(todoListProvider.notifier)
-                    .add(controller.text.trim());
+                ref.read(todoListProvider.notifier).add(controller.text.trim());
               }
               Navigator.pop(context);
             },

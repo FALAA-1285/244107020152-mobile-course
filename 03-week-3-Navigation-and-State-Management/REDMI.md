@@ -70,6 +70,8 @@ Riverpod menyelesaikan permasalahan ini melalui tipe `AsyncValue<T>`, yang memod
 ![alt text](/03-week-3-Navigation-and-State-Management/screenshots/Praktikum3_.png)
 ---
 ### AI Challenge
+Dokumentasi lengkap (prompt, output awal AI, perbaikan, hasil test) juga disimpan di [`docs/ai-challenge.md`](docs/ai-challenge.md).
+
 #### 1. Prompt Awal
 ```text
 Buatkan halaman Flutter bernama StatsPage menggunakan flutter_riverpod.
@@ -125,11 +127,15 @@ Lakukan refactoring berikut pada aplikasi ToDo Anda, lalu commit dengan pesan ya
 ![alt text](/03-week-3-Navigation-and-State-Management/screenshots/Refactoring_.jpeg)
 #### Hasil Testing
 ```text
-PS C:\Coolyeah\Semester 5\Pemrograman-Mobile\244107020152-mobile-course\03-week-3-Navigation-and-State-Management\Resource\todo> flutter analyze
-Analyzing todo...                                                       
-No issues found! (ran in 2.8s)
-PS C:\Coolyeah\Semester 5\Pemrograman-Mobile\244107020152-mobile-course\03-week-3-Navigation-and-State-Management\Resource\todo> flutter test
-00:02 +1: All tests passed!
+PS ...\03-week-3-Navigation-and-State-Management\Resource\todo> flutter analyze
+Analyzing todo...
+No issues found!
+
+PS ...\03-week-3-Navigation-and-State-Management\Resource\todo> flutter test
+00:00 +0: add, toggle, remove membuat list baru (immutable)
+00:02 +1: provider turunan memisahkan tugas selesai dan belum
+00:05 +2: menambah tugas baru
+00:06 +3: All tests passed!
 ```
 ---
 ### Tugas, refleksi, dan referensi
@@ -145,11 +151,17 @@ State dikelola Riverpod (Notifier), UI menggunakan ConsumerWidget.
 #### Hasil Run
 ![alt text](/03-week-3-Navigation-and-State-Management/screenshots/Refactoring.jpeg)
 ![alt text](/03-week-3-Navigation-and-State-Management/screenshots/Refactoring_.jpeg)
-#### Hasil Testing
-````text
-PS C:\Coolyeah\Semester 5\Pemrograman-Mobile\244107020152-mobile-course\03-week-3-Navigation-and-State-Management\Resource\todo> flutter test
-00:02 +1: All tests passed!
-````
+#### Hasil Testing Semua Project
+| Project | Test | Hasil |
+|---|---|---|
+| `Resource/navigation` | Home menampilkan 10 item, tap "Item 3" membuka `/detail/3`, tombol back kembali ke Home | 1 lulus |
+| `Resource/todo` | Notifier add/toggle/remove immutable, provider turunan selesai/belum, widget test menambah tugas | 3 lulus |
+| `Resource/asyncvalue` | Loading 2 detik lalu data tampil; error menampilkan pesan + tombol "Coba lagi" | 2 lulus |
+| `Resource/ai_challenge` | 3 unit test `StatsNotifier` + widget test `StatsPage` (loading lalu 3 item) | 4 lulus |
+
+`flutter analyze` pada keempat project: **No issues found!**
+
+> Perbaikan saat pemeriksaan ulang: `navigation/test`, `asyncvalue/test`, dan `ai_challenge/test` sebelumnya masih berisi *Counter increments smoke test* bawaan template (gagal pada navigation & asyncvalue karena aplikasi tidak lagi berupa counter), dan `ai_challenge/lib/main.dart` masih aplikasi counter sehingga `StatsPage` tidak pernah ditampilkan. Ketiganya sudah diganti dengan test yang menguji fitur sebenarnya dan `main.dart` kini menjalankan `StatsPage` di dalam `ProviderScope`.
 
 ### Refleksi
 - **Kapan setState masih cukup, dan kapan state harus naik ke Riverpod?**

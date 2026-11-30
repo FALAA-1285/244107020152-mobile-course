@@ -7,9 +7,7 @@ class MockStatsNotifierSuccess extends StatsNotifier {
   @override
   Future<List<StatData>> fetchStatsData() async {
     // Kembalikan data secara instan
-    return [
-      StatData('Test', '100'),
-    ];
+    return [StatData('Test', '100')];
   }
 }
 
@@ -45,22 +43,20 @@ void main() {
       addTearDown(container.dispose);
 
       final listener = container.listen(statsProvider, (_, _) {});
-      
+
       // Beri waktu bagi Future untuk selesai
       await Future.delayed(const Duration(milliseconds: 100));
 
       final state = container.read(statsProvider);
       expect(state.hasValue, true);
       expect(state.value, [StatData('Test', '100')]);
-      
+
       listener.close();
     });
 
     test('State harus memiliki error jika pengambilan data gagal', () async {
       final container = ProviderContainer(
-        overrides: [
-          statsProvider.overrideWith(() => MockStatsNotifierError()),
-        ],
+        overrides: [statsProvider.overrideWith(() => MockStatsNotifierError())],
       );
       addTearDown(container.dispose);
 
@@ -73,7 +69,7 @@ void main() {
       // Pada Riverpod 2.x, error saat inisialisasi menghasilkan state yang .hasError bernilai true
       expect(state.hasError, true);
       expect(state.error.toString(), contains('Simulasi error jaringan'));
-      
+
       listener.close();
     });
 
@@ -81,24 +77,26 @@ void main() {
       int callCount = 0;
       final container = ProviderContainer(
         overrides: [
-          statsProvider.overrideWith(() => MockStatsNotifierRetry(
-            onFetch: () {
-              callCount++;
-              if (callCount == 1) {
-                throw Exception('Gagal pertama kali');
-              }
-              return [StatData('Retry Sukses', '200')];
-            }
-          )),
+          statsProvider.overrideWith(
+            () => MockStatsNotifierRetry(
+              onFetch: () {
+                callCount++;
+                if (callCount == 1) {
+                  throw Exception('Gagal pertama kali');
+                }
+                return [StatData('Retry Sukses', '200')];
+              },
+            ),
+          ),
         ],
       );
       addTearDown(container.dispose);
 
       final listener = container.listen(statsProvider, (_, _) {});
-      
+
       // Tunggu inisialisasi awal yang akan gagal
       await Future.delayed(const Duration(milliseconds: 100));
-      
+
       var state = container.read(statsProvider);
       expect(state.hasError, true);
 
@@ -112,7 +110,7 @@ void main() {
       state = container.read(statsProvider);
       expect(state.hasValue, true);
       expect(state.value, [StatData('Retry Sukses', '200')]);
-      
+
       listener.close();
     });
   });
