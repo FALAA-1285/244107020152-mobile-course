@@ -139,25 +139,39 @@ Get-ChildItem -Path "lib\features\*\domain", "lib\core" -Recurse -Filter "*.dart
   Analyzing campus_notify...
   No issues found! (0 errors, 0 warnings)
   ```
-- **Pengujian Unit (`flutter test`)**:
+- **Pengujian Unit & Widget (`flutter test`)**:
   ```text
-  00:00 +0: routeFromMessage menangani route kosong dan tanpa slash
-  00:00 +1: data payload membawa id pengumuman
-  00:00 +2: provider auth membaca status login dari token
-  00:00 +3: refresh gagal -> sesi dibersihkan (paksa login ulang)
-  00:00 +4: GetAnnouncements usecase mengembalikan list pengumuman dengan repository palsu
-  00:00 +5: GetAnnouncements usecase menangani failure saat repository gagal
-  00:00 +6: GetAnnouncementDetail usecase mengembalikan detail pengumuman yang sesuai
-  00:00 +7: LoginUser usecase berhasil mengembalikan session saat kredensial valid
-  00:00 +8: LoginUser usecase mengembalikan failure saat password terlalu pendek
-  00:00 +9: formatDate mengembalikan tanda strip jika date null
-  00:00 +10: formatDate memformat DateTime menjadi YYYY-MM-DD secara presisi
-  00:00 +11: routeFromMessage menambahkan leading slash jika belum ada
-  00:00 +12: routeFromMessage mempertahankan route jika sudah ada leading slash
-  00:00 +13: routeFromMessage mengembalikan default slash jika route kosong atau null
-  00:00 +14: Smoke test
-  00:00 +15: All tests passed!
+  00:00 +0: GetAnnouncements usecase mengembalikan list pengumuman dengan repository palsu
+  00:00 +1: GetAnnouncements usecase menangani failure saat repository gagal
+  00:00 +2: GetAnnouncementDetail usecase mengembalikan detail pengumuman yang sesuai
+  00:00 +3: routeFromMessage menangani route kosong dan tanpa slash
+  00:00 +4: data payload membawa id pengumuman
+  00:00 +5: provider auth membaca status login dari token
+  00:00 +6: refresh gagal -> sesi dibersihkan (paksa login ulang)
+  00:00 +7: 401 berulang: refresh hanya sekali lalu sesi dibersihkan
+  00:00 +8: maskToken tidak pernah menampilkan token penuh
+  00:00 +9: LoginUser usecase berhasil mengembalikan session saat kredensial valid
+  00:00 +10: LoginUser usecase mengembalikan failure saat password terlalu pendek
+  00:01 +11: formatDate mengembalikan tanda strip jika date null
+  00:01 +12: formatDate memformat DateTime menjadi YYYY-MM-DD secara presisi
+  00:01 +13: routeFromMessage menambahkan leading slash jika belum ada
+  00:01 +14: routeFromMessage mempertahankan route jika sudah ada leading slash
+  00:01 +15: routeFromMessage mengembalikan default slash jika route kosong atau null
+  00:01 +16: halaman pengumuman menampilkan id dan detail lewat use case
+  00:01 +17: failure repository tampil sebagai pesan, bukan exception
+  00:02 +18: All tests passed!
   ```
+
+#### 4. Pemeriksaan Ulang (Perbaikan)
+| Temuan | Dampak | Perbaikan |
+|---|---|---|
+| Semua interpolasi `$...` di beberapa file hilang saat file ditulis (mis. `'Pengumuman ID: '`, `'Detail Pengumuman #'`, `'mock-access-for-'`, `debugPrint('FCM setup error: ')`) | Halaman pengumuman tidak menampilkan ID, pesan error kosong, log error tanpa detail | Interpolasi dikembalikan (`'Pengumuman ID: $id'`, `'Detail Pengumuman #$id'`, `'$e'`, dst.) + widget test `halaman pengumuman menampilkan id dan detail lewat use case` sebagai pengaman regresi |
+| Provider melempar `Exception(failure.message)` sehingga UI menampilkan `Exception: ...` | Melanggar refactoring challenge 3 (UI hanya menerima `message`) | Provider melempar `Failure` apa adanya, UI menampilkan `failure.message` |
+| `HomePage` (presentation) memanggil `Firebase`/`FirebaseMessaging` langsung, padahal audit Praktikum 1 menandainya sebagai pelanggaran | Presentation masih bergantung pada infrastruktur | Token dibaca lewat `fcmTokenPreviewProvider` di `messaging/push_service.dart` dan ditampilkan terpotong 12 karakter |
+| Refresh token tanpa batas, token FCM ter-log penuh, `onTokenRefresh` tidak sampai ke backend | Lihat laporan minggu 6 | Refresh satu kali (`auth_retried`), `maskToken()`, `POST /devices` |
+| Test sesi hanya menguji `FakeTokenStore` buatan test; `widget_test.dart` kosong | Test hijau tanpa menguji kode aplikasi | Test memakai `TokenStore`, `authStateProvider`, `buildApiClient` asli; widget test halaman pengumuman |
+
+`flutter analyze`: **No issues found!**
 
 ---
 

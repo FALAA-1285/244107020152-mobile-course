@@ -1,4 +1,4 @@
-﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:campus_notify/core/failures.dart';
 import 'package:campus_notify/features/announcements/domain/entities/announcement.dart';
 import 'package:campus_notify/features/announcements/domain/repositories/announcement_repository.dart';
@@ -13,17 +13,25 @@ class FakeAnnouncementRepository implements AnnouncementRepository {
   bool shouldFail = false;
 
   @override
-  Future<({List<Announcement> announcements, Failure? failure})> getAnnouncements() async {
+  Future<({List<Announcement> announcements, Failure? failure})>
+  getAnnouncements() async {
     if (shouldFail) {
-      return (announcements: const <Announcement>[], failure: const LocalFailure('Gagal memuat'));
+      return (
+        announcements: const <Announcement>[],
+        failure: const LocalFailure('Gagal memuat'),
+      );
     }
     return (announcements: fakeList, failure: null);
   }
 
   @override
-  Future<({Announcement? announcement, Failure? failure})> getAnnouncementDetail(String id) async {
+  Future<({Announcement? announcement, Failure? failure})>
+  getAnnouncementDetail(String id) async {
     if (shouldFail) {
-      return (announcement: null, failure: const LocalFailure('Gagal memuat detail'));
+      return (
+        announcement: null,
+        failure: const LocalFailure('Gagal memuat detail'),
+      );
     }
     final item = fakeList.firstWhere(
       (e) => e.id == id,
@@ -52,17 +60,23 @@ void main() {
     expect(result.announcements.first.title, 'Perubahan Jadwal');
   });
 
-  test('GetAnnouncements usecase menangani failure saat repository gagal', () async {
-    fakeRepository.shouldFail = true;
-    final result = await getAnnouncements.call();
-    expect(result.failure, isA<LocalFailure>());
-    expect(result.announcements, isEmpty);
-  });
+  test(
+    'GetAnnouncements usecase menangani failure saat repository gagal',
+    () async {
+      fakeRepository.shouldFail = true;
+      final result = await getAnnouncements.call();
+      expect(result.failure, isA<LocalFailure>());
+      expect(result.announcements, isEmpty);
+    },
+  );
 
-  test('GetAnnouncementDetail usecase mengembalikan detail pengumuman yang sesuai', () async {
-    final result = await getAnnouncementDetail.call('3');
-    expect(result.failure, isNull);
-    expect(result.announcement?.id, '3');
-    expect(result.announcement?.body, 'Ruang LKJ');
-  });
+  test(
+    'GetAnnouncementDetail usecase mengembalikan detail pengumuman yang sesuai',
+    () async {
+      final result = await getAnnouncementDetail.call('3');
+      expect(result.failure, isNull);
+      expect(result.announcement?.id, '3');
+      expect(result.announcement?.body, 'Ruang LKJ');
+    },
+  );
 }

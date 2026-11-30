@@ -1,4 +1,4 @@
-﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:campus_notify/core/failures.dart';
 import 'package:campus_notify/features/auth/domain/entities/auth_session.dart';
 import 'package:campus_notify/features/auth/domain/repositories/auth_repository.dart';
@@ -22,9 +22,14 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<({String? renewedToken, Failure? failure})> refresh(String refreshToken) async {
+  Future<({String? renewedToken, Failure? failure})> refresh(
+    String refreshToken,
+  ) async {
     if (refreshToken.isEmpty) {
-      return (renewedToken: null, failure: const AuthFailure('Refresh token kosong'));
+      return (
+        renewedToken: null,
+        failure: const AuthFailure('Refresh token kosong'),
+      );
     }
     return (renewedToken: 'new-token', failure: null);
   }
@@ -39,15 +44,27 @@ void main() {
     loginUser = LoginUser(fakeAuthRepository);
   });
 
-  test('LoginUser usecase berhasil mengembalikan session saat kredensial valid', () async {
-    final result = await loginUser.call(email: 'test@kampus.ac.id', password: 'password123');
-    expect(result.failure, isNull);
-    expect(result.session?.access, 'token-test@kampus.ac.id');
-  });
+  test(
+    'LoginUser usecase berhasil mengembalikan session saat kredensial valid',
+    () async {
+      final result = await loginUser.call(
+        email: 'test@kampus.ac.id',
+        password: 'password123',
+      );
+      expect(result.failure, isNull);
+      expect(result.session?.access, 'token-test@kampus.ac.id');
+    },
+  );
 
-  test('LoginUser usecase mengembalikan failure saat password terlalu pendek', () async {
-    final result = await loginUser.call(email: 'test@kampus.ac.id', password: '123');
-    expect(result.failure, isA<AuthFailure>());
-    expect(result.session, isNull);
-  });
+  test(
+    'LoginUser usecase mengembalikan failure saat password terlalu pendek',
+    () async {
+      final result = await loginUser.call(
+        email: 'test@kampus.ac.id',
+        password: '123',
+      );
+      expect(result.failure, isA<AuthFailure>());
+      expect(result.session, isNull);
+    },
+  );
 }

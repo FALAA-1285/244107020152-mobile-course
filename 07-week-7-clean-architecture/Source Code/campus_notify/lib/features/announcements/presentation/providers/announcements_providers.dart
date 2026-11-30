@@ -1,4 +1,5 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/repositories/announcement_repository_impl.dart';
 import '../../domain/entities/announcement.dart';
 import '../../domain/repositories/announcement_repository.dart';
@@ -19,13 +20,16 @@ final getAnnouncementDetailProvider = Provider<GetAnnouncementDetail>((ref) {
 
 final announcementsProvider = FutureProvider<List<Announcement>>((ref) async {
   final result = await ref.watch(getAnnouncementsProvider).call();
-  if (result.failure != null) throw Exception(result.failure!.message);
+  // Failure diteruskan apa adanya; UI hanya menampilkan failure.message.
+  if (result.failure != null) throw result.failure!;
   return result.announcements;
 });
 
-final announcementDetailProvider =
-    FutureProvider.family<Announcement?, String>((ref, id) async {
-  final result = await ref.watch(getAnnouncementDetailProvider).call(id);
-  if (result.failure != null) throw Exception(result.failure!.message);
-  return result.announcement;
-});
+final announcementDetailProvider = FutureProvider.family<Announcement?, String>(
+  (ref, id) async {
+    final result = await ref.watch(getAnnouncementDetailProvider).call(id);
+    // Failure diteruskan apa adanya; UI hanya menampilkan failure.message.
+    if (result.failure != null) throw result.failure!;
+    return result.announcement;
+  },
+);

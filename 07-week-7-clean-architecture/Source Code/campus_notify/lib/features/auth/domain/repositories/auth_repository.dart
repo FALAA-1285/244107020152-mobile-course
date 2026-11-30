@@ -1,4 +1,4 @@
-﻿import '../../../../core/failures.dart';
+import '../../../../core/failures.dart';
 import '../entities/auth_session.dart';
 
 abstract class AuthRepository {
@@ -6,5 +6,7 @@ abstract class AuthRepository {
     required String email,
     required String password,
   });
-  Future<({String? renewedToken, Failure? failure})> refresh(String refreshToken);
+  Future<({String? renewedToken, Failure? failure})> refresh(
+    String refreshToken,
+  );
 }

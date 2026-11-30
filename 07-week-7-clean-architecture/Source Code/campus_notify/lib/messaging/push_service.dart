@@ -1,5 +1,9 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/device_repository.dart';
 import '../routes.dart';
 
 final _local = FlutterLocalNotificationsPlugin();
@@ -86,3 +90,16 @@ Future<void> handleTerminated(void Function(String route) go) async {
   if (initial != null) go(routeFromMessage(initial.data));
   if (pendingDeepLink != null) go(pendingDeepLink!);
 }
+
+/// Potongan token FCM (12 karakter pertama) untuk kartu debug di Home.
+/// Null bila Firebase belum siap. Halaman presentation membaca provider ini
+/// sehingga tidak memanggil Firebase secara langsung.
+final fcmTokenPreviewProvider = FutureProvider<String?>((ref) async {
+  if (Firebase.apps.isEmpty) return null;
+  try {
+    final token = await FirebaseMessaging.instance.getToken();
+    return token == null ? null : maskToken(token);
+  } catch (_) {
+    return null;
+  }
+});

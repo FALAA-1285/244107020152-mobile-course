@@ -1,4 +1,4 @@
-﻿import '../../../../core/failures.dart';
+import '../../../../core/failures.dart';
 import '../../domain/entities/auth_session.dart';
 import '../../domain/repositories/auth_repository.dart';
 
@@ -19,15 +19,17 @@ class AuthRepositoryImpl implements AuthRepository {
     }
     return (
       session: AuthSession(
-        access: 'mock-access-for-',
-        refresh: 'mock-refresh-for-',
+        access: 'mock-access-for-$email',
+        refresh: 'mock-refresh-for-$email',
       ),
       failure: null,
     );
   }
 
   @override
-  Future<({String? renewedToken, Failure? failure})> refresh(String refreshToken) async {
+  Future<({String? renewedToken, Failure? failure})> refresh(
+    String refreshToken,
+  ) async {
     await Future.delayed(const Duration(milliseconds: 300));
     if (refreshToken.isEmpty) {
       return (
@@ -36,7 +38,8 @@ class AuthRepositoryImpl implements AuthRepository {
       );
     }
     return (
-      renewedToken: 'mock-access-renewed-',
+      renewedToken:
+          'mock-access-renewed-${DateTime.now().millisecondsSinceEpoch}',
       failure: null,
     );
   }

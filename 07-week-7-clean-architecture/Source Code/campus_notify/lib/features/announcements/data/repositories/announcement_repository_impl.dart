@@ -1,4 +1,4 @@
-﻿import '../../../../core/failures.dart';
+import '../../../../core/failures.dart';
 import '../../domain/entities/announcement.dart';
 import '../../domain/repositories/announcement_repository.dart';
 import '../models/announcement_model.dart';
@@ -7,7 +7,8 @@ class AnnouncementRepositoryImpl implements AnnouncementRepository {
   const AnnouncementRepositoryImpl();
 
   @override
-  Future<({List<Announcement> announcements, Failure? failure})> getAnnouncements() async {
+  Future<({List<Announcement> announcements, Failure? failure})>
+  getAnnouncements() async {
     try {
       final items = [
         const AnnouncementModel(
@@ -28,24 +29,25 @@ class AnnouncementRepositoryImpl implements AnnouncementRepository {
     } catch (e) {
       return (
         announcements: const <Announcement>[],
-        failure: LocalFailure('Gagal memuat daftar pengumuman: '),
+        failure: LocalFailure('Gagal memuat daftar pengumuman: $e'),
       );
     }
   }
 
   @override
-  Future<({Announcement? announcement, Failure? failure})> getAnnouncementDetail(String id) async {
+  Future<({Announcement? announcement, Failure? failure})>
+  getAnnouncementDetail(String id) async {
     try {
       final item = AnnouncementModel(
         id: id,
-        title: 'Detail Pengumuman #',
-        body: 'Rincian pengumuman jadwal kuliah untuk ID .',
+        title: 'Detail Pengumuman #$id',
+        body: 'Rincian pengumuman jadwal kuliah untuk ID $id.',
       );
       return (announcement: item.toEntity(), failure: null);
     } catch (e) {
       return (
         announcement: null,
-        failure: LocalFailure('Gagal memuat detail pengumuman: '),
+        failure: LocalFailure('Gagal memuat detail pengumuman: $e'),
       );
     }
   }
