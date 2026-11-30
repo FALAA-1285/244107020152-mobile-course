@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'models/comment.dart';
 import 'providers.dart'; // untuk dioProvider & friendlyErrorMessage
 import 'repositories/comment_repository.dart';
@@ -18,8 +19,10 @@ final commentRepositoryProvider = Provider<CommentRepository>(
 ///
 /// Contoh penggunaan: ref.watch(commentListProvider(1))
 /// akan mengambil komentar dari /comments?postId=1.
-final commentListProvider =
-    FutureProvider.family<List<Comment>, int>((ref, postId) {
+final commentListProvider = FutureProvider.family<List<Comment>, int>((
+  ref,
+  postId,
+) {
   // postId diteruskan ke repository.
   // Exception (timeout, connection error, dll.) otomatis
   // ditangkap oleh Riverpod dan diubah jadi AsyncError.

@@ -1,16 +1,15 @@
 ## Networking & Rest API
-Tujuan pembelajaran Setelah menyelesaikan codelab ini, mahasiswa mampu::
+Tujuan pembelajaran
+Setelah menyelesaikan codelab ini, mahasiswa mampu:
 1. Menjelaskan konsep HTTP, REST API, dan JSON.
 2. memetakan JSON ke model Dart (serialization) dengan aman null.
 3. menerapkan repository pattern dasar sehingga UI tidak memanggil API secara langsung.
 4. mengonfigurasi Dio (base URL, timeout, interceptor) dan menangani error jaringan.
-5. menampilkan state loading, error, empty, dan success pada UI dengan AsyncValue + Riverpod.P
+5. menampilkan state loading, error, empty, dan success pada UI dengan AsyncValue + Riverpod.
 6. menerapkan pagination dasar (infinite scroll).
 ---
 ### HTTP dan REST API
 HTTP adalah protokol request–response: client mengirim request (method + URL + header + body), server membalas dengan status code + body. REST adalah gaya arsitektur yang memetakan operasi ke resource melalui URL dan method HTTP:
-Berikut adalah isi dari tabel pada gambar `image_4b7774.png` yang disajikan dalam format teks Markdown:
-
 | Method | Makna pada koleksi resource | Contoh |
 | --- | --- | --- |
 | GET | Membaca data (tanpa efek samping).| `GET /posts` , `GET /posts/1`<br> |
@@ -68,6 +67,7 @@ Pada praktikum ini kita menerapkan **pagination** agar data dari API tidak dimua
 ---
 
 ### AI Prompt Challenge: Comment Repository Layer
+Dokumentasi prompt, output awal AI, perbaikan, dan hasil test juga disimpan di [`docs/ai-challenge.md`](docs/ai-challenge.md).
 
 #### Prompt yang Digunakan
 
@@ -184,7 +184,15 @@ Fungsi `friendlyErrorMessage()` dipindahkan dari `providers.dart` ke file terpis
 
 **3. Halaman detail post dengan GoRouter** (`lib/pages/post_detail_page.dart`)
 
-Ditambahkan rute `/post/:id` menggunakan GoRouter. `PostDetailPage` menampilkan title dan body post secara lengkap. State detail diambil dari list yang sudah dimuat (`postListProvider`). `main.dart` diubah dari `MaterialApp` biasa menjadi `MaterialApp.router` dengan konfigurasi GoRouter:
+Ditambahkan rute `/post/:id` menggunakan GoRouter. `PostDetailPage` menampilkan title dan body post secara lengkap melalui `postDetailProvider` (`lib/data/post_detail_provider.dart`):
+- post dicari dulu di data yang sudah dimuat (`pagedPostsProvider` / `postListProvider`) sehingga membuka detail dari list tidak menambah request;
+- bila halaman dibuka langsung lewat URL dan post belum dimuat, diambil lewat repository `fetchPost(id)` (`GET /posts/{id}`);
+- id yang bukan angka (`/post/abc`) memakai `int.tryParse` sehingga menampilkan "Post tidak ditemukan." alih-alih crash;
+- list membuka detail dengan `context.push` agar tombol back kembali ke list.
+
+> Perbaikan saat pemeriksaan ulang: versi sebelumnya hanya membaca `postListProvider` (mengambil ulang 100 post walaupun list paged sudah dimuat), tidak benar-benar mengambil lewat repository seperti yang tertulis di komentar, memakai `int.parse` (crash untuk id non-angka), dan `context.go` sehingga detail tidak punya tombol kembali.
+
+`main.dart` diubah dari `MaterialApp` biasa menjadi `MaterialApp.router` dengan konfigurasi GoRouter:
 - `/` : halaman utama (PagedPostPage)
 - `/post/:id` : halaman detail post
 
@@ -203,15 +211,28 @@ Pola `FakePostRepository` menggunakan override provider: tidak ada request HTTP 
 
 #### Hasil Testing
 
-```
-flutter analyze:
-  Analyzing week4_api...
-  No issues found! (ran in 1.6s)
+File `test/widget_test.dart` (sebelumnya kosong) kini berisi 4 widget test untuk halaman detail: detail dari list tanpa request ulang, detail lewat repository saat dibuka langsung, pesan error ramah + "Coba lagi", dan id non-angka tidak crash.
 
-flutter test:
-  comment_test.dart: 5 tests passed (fromJson happy path, field hilang, JSON kosong, tipe salah, toJson)
-  post_test.dart: 4 tests passed (fromJson, friendlyErrorMessage, provider sukses, provider error)
-  Total: All 9 tests passed!
+```text
+PS ...\04-week-4-networking-rest-api\Resource\week4_api> flutter analyze
+Analyzing week4_api...
+No issues found! (ran in 2.2s)
+
+PS ...\04-week-4-networking-rest-api\Resource\week4_api> flutter test
+00:00 +0: Comment.fromJson parsing JSON lengkap menghasilkan Comment yang benar
+00:00 +1: Comment.fromJson field yang hilang menggunakan nilai default tanpa crash
+00:00 +2: Comment.fromJson JSON kosong menghasilkan semua nilai default
+00:00 +3: Comment.fromJson tipe field salah menggunakan fallback default tanpa crash
+00:00 +4: Comment.fromJson toJson menghasilkan Map yang sesuai
+00:00 +5: fromJson aman terhadap field yang hilang
+00:00 +6: friendlyErrorMessage untuk connection error
+00:00 +7: provider sukses dengan repository palsu
+00:00 +8: provider error dengan repository palsu
+00:00 +9: detail dari list yang sudah dimuat tidak request ulang
+00:01 +10: detail dibuka langsung lewat URL mengambil dari repository
+00:01 +11: gagal memuat detail menampilkan pesan ramah dan Coba lagi
+00:01 +12: id bukan angka tidak crash
+00:01 +13: All tests passed!
 ```
 
 #### Checklist Verifikasi Mandiri
@@ -221,7 +242,7 @@ flutter test:
 | 1 | UI tidak memanggil Dio langsung, semua akses lewat repository + provider | Terpenuhi |
 | 2 | Empat state tampil benar: loading, error (+ retry), empty, success | Terpenuhi |
 | 3 | Pagination: data bertambah saat scroll, tidak ada request ganda, ada indikator akhir data | Terpenuhi |
-| 4 | `flutter analyze` tanpa issue dan semua test lulus | Terpenuhi (0 issue, 9 test lulus) |
+| 4 | `flutter analyze` tanpa issue dan semua test lulus | Terpenuhi (0 issue, 13 test lulus) |
 | 5 | Hasil AI diverifikasi dan didokumentasikan | Terpenuhi (lihat bagian AI Challenge di atas) |
 
 ---

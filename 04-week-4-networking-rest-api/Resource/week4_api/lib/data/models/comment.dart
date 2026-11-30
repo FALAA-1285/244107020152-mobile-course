@@ -18,11 +18,11 @@ class Comment {
     required this.body,
   });
 
-  final int postId;   // ID post yang dikomentari
-  final int id;       // ID unik komentar
-  final String name;  // Judul/nama komentar
+  final int postId; // ID post yang dikomentari
+  final int id; // ID unik komentar
+  final String name; // Judul/nama komentar
   final String email; // Email penulis komentar
-  final String body;  // Isi komentar
+  final String body; // Isi komentar
 
   /// Factory constructor untuk parsing JSON secara aman null.
   /// Menggunakan pengecekan tipe 'is' sebelum cast — lebih aman dari
@@ -40,10 +40,10 @@ class Comment {
 
   /// Mengonversi objek Comment kembali ke Map untuk serialisasi.
   Map<String, dynamic> toJson() => {
-        'postId': postId,
-        'id': id,
-        'name': name,
-        'email': email,
-        'body': body,
-      };
+    'postId': postId,
+    'id': id,
+    'name': name,
+    'email': email,
+    'body': body,
+  };
 }

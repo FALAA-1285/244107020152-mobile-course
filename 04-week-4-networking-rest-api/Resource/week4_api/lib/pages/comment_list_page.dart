@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../data/comment_providers.dart';
 import '../data/providers.dart'; // untuk friendlyErrorMessage
 
@@ -25,8 +26,7 @@ class CommentListPage extends ConsumerWidget {
           // Tombol refresh manual di AppBar — invalidate memaksa fetch ulang.
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: () =>
-                ref.invalidate(commentListProvider(postId)),
+            onPressed: () => ref.invalidate(commentListProvider(postId)),
           ),
         ],
       ),
@@ -44,14 +44,10 @@ class CommentListPage extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  friendlyErrorMessage(err),
-                  textAlign: TextAlign.center,
-                ),
+                Text(friendlyErrorMessage(err), textAlign: TextAlign.center),
                 const SizedBox(height: 12),
                 FilledButton(
-                  onPressed: () =>
-                      ref.invalidate(commentListProvider(postId)),
+                  onPressed: () => ref.invalidate(commentListProvider(postId)),
                   child: const Text('Coba lagi'),
                 ),
               ],
@@ -69,15 +65,16 @@ class CommentListPage extends ConsumerWidget {
           }
           // Sub-state: Success — tampilkan list dengan pull-to-refresh.
           return RefreshIndicator(
-            onRefresh: () async =>
-                ref.invalidate(commentListProvider(postId)),
+            onRefresh: () async => ref.invalidate(commentListProvider(postId)),
             child: ListView.builder(
               itemCount: comments.length,
               itemBuilder: (context, index) {
                 final comment = comments[index];
                 return Card(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(12),
                     child: Column(
@@ -98,7 +95,8 @@ class CommentListPage extends ConsumerWidget {
                               child: Text(
                                 comment.name,
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.bold),
+                                  fontWeight: FontWeight.bold,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),

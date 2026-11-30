@@ -8,8 +8,7 @@ import 'package:week4_api/data/repositories/post_repository.dart';
 /// Repository palsu untuk testing — tidak melakukan HTTP sungguhan.
 /// Bisa dikonfigurasi untuk mengembalikan data atau melempar error.
 class FakePostRepository extends PostRepository {
-  FakePostRepository({this.items, this.throwError = false})
-      : super(Dio());
+  FakePostRepository({this.items, this.throwError = false}) : super(Dio());
   final List<Post>? items;
   final bool throwError;
 
@@ -25,8 +24,7 @@ class FakePostRepository extends PostRepository {
   }
 
   @override
-  Future<List<Post>> fetchPostsPage(
-      {required int page, int limit = 10}) async {
+  Future<List<Post>> fetchPostsPage({required int page, int limit = 10}) async {
     return fetchPosts();
   }
 }
@@ -51,10 +49,9 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         postRepositoryProvider.overrideWithValue(
-          FakePostRepository(items: [
-            const Post(
-                userId: 1, id: 1, title: 'Tes', body: 'Isi'),
-          ]),
+          FakePostRepository(
+            items: [const Post(userId: 1, id: 1, title: 'Tes', body: 'Isi')],
+          ),
         ),
       ],
     );
