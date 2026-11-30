@@ -11,7 +11,9 @@
 #### Tujuan
 - Memahami Penggunaan `Expanded` pada `Row`: Mengetahui bagaimana widget `Expanded` mendistribusikan ruang yang tersedia secara fleksibel.
 - Memahami Pengaturan Ukuran (`mainAxisSize`): Perbedaan antara `MainAxisSize.min` (membuat tinggi/lebar kontainer menyesuaikan isi di dalamnya) dengan nilai defaultnya, yaitu `MainAxisSize.max` (membuat kontainer memenuhi ruang vertikal yang tersedia di induknya).
-- Komposisi Widget Dasar: `Container`, `Column`, `Row`, `CircleAvatar`, dan `Text` untuk membangun antarmuka pengguna yang terstruktur rapi.[cite: 2]
+- Komposisi Widget Dasar: `Container`, `Column`, `Row`, `CircleAvatar`, dan `Text` untuk membangun antarmuka pengguna yang terstruktur rapi.
+
+Kode warm-up: `resource/responsive_dashboard/lib/layout_sederhana.dart` (placeholder sudah diganti dengan nama, NIM, dan kelas).
 
 ### Hasil Run
 ![alt text](/02-week-2-declarative-ui-responsive-design/screenshoots/WarmUp.jpeg)
@@ -20,10 +22,10 @@
 ### Praktikum: Dashboard Responsif
 
 #### Tujuan
-- Memanfaatkan widget `LayoutBuilder` dan `GridView.count` untuk mengatur jumlah kolom secara dinamis berdasarkan lebar layar[cite: 2]
-- Mengubah widget dari `StatelessWidget` menjadi `StatefulWidget` guna menyimpan dan mengontrol status aktif aplikasi, seperti pengaturan mode tema terang atau gelap[cite: 2]
-- Mengenal dan mempraktikkan penggunaan `CupertinoSwitch` (gaya iOS) di dalam aplikasi berbasis Material Design, serta memahami cara meneruskan fungsi callback antar-widget.[cite: 2]
-- Memahami pentingnya penambahan label `Semantics` agar elemen penting pada antarmuka dapat dibaca dengan baik oleh screen reader[cite: 2]
+- Memanfaatkan widget `LayoutBuilder` dan `GridView.count` untuk mengatur jumlah kolom secara dinamis berdasarkan lebar layar
+- Mengubah widget dari `StatelessWidget` menjadi `StatefulWidget` guna menyimpan dan mengontrol status aktif aplikasi, seperti pengaturan mode tema terang atau gelap
+- Mengenal dan mempraktikkan penggunaan `CupertinoSwitch` (gaya iOS) di dalam aplikasi berbasis Material Design, serta memahami cara meneruskan fungsi callback antar-widget.
+- Memahami pentingnya penambahan label `Semantics` agar elemen penting pada antarmuka dapat dibaca dengan baik oleh screen reader
 
 #### Hasil Run
 ![alt text](/02-week-2-declarative-ui-responsive-design/screenshoots/PraktikumLight.jpeg)
@@ -56,6 +58,31 @@ Setelah tugas utama berjalan, rapikan kode Anda:
 ##### Hasil Run
 ![alt text](/02-week-2-declarative-ui-responsive-design/screenshoots/RefactoringLight.jpeg)
 ![alt text](/02-week-2-declarative-ui-responsive-design/screenshoots/RefactoringDark.jpeg)
+
+### Testing dasar (widget test)
+File `resource/responsive_dashboard/test/widget_test.dart` memverifikasi tata letak responsif dengan mengatur ukuran layar uji:
+
+| Test | Yang diperiksa |
+|---|---|
+| Dashboard satu kolom di layar sempit (400x800) | Lebar kartu < `kWideBreakpoint`, kartu kedua berada di bawah kartu pertama |
+| Dashboard dua kolom di layar lebar (1200x800) | Lebar kartu > 500, kartu kedua sebaris di kanan kartu pertama |
+| Toggle tema | `Switch.adaptive` mengubah `Brightness.light` menjadi `Brightness.dark` |
+| Label aksesibilitas | `Semantics` untuk IPK dan tombol tema terbaca screen reader |
+
+> Perbaikan: versi sebelumnya masih memanggil `DashboardApp` dan mencari `Card`, padahal aplikasi sudah menjadi `AcademicOverviewApp` dengan `InfoCard`, sehingga test gagal dikompilasi.
+
+```text
+PS ...\02-week-2-declarative-ui-responsive-design\resource\responsive_dashboard> flutter analyze
+Analyzing responsive_dashboard...
+No issues found! (ran in 2.5s)
+
+PS ...\02-week-2-declarative-ui-responsive-design\resource\responsive_dashboard> flutter test
+00:00 +0: Dashboard satu kolom di layar sempit
+00:00 +1: Dashboard dua kolom di layar lebar
+00:00 +2: Toggle tema mengubah aplikasi ke mode gelap
+00:00 +3: Informasi penting memiliki label aksesibilitas
+00:00 +4: All tests passed!
+```
 
 ### Refleksi
 1. Apa perbedaan cara berpikir imperative dan declarative saat membangun UI?

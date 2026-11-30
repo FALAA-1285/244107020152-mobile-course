@@ -22,8 +22,8 @@ class _AcademicOverviewAppState extends State<AcademicOverviewApp> {
       title: 'Academic Overview',
       theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.indigo),
       darkTheme: ThemeData(
-        useMaterial3: true, 
-        brightness: Brightness.dark, 
+        useMaterial3: true,
+        brightness: Brightness.dark,
         colorSchemeSeed: Colors.indigo,
       ),
       themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
@@ -41,7 +41,7 @@ class AcademicOverviewPage extends StatelessWidget {
     required this.onDarkChanged,
     super.key,
   });
-  
+
   final bool isDark;
   final ValueChanged<bool> onDarkChanged;
 
@@ -59,10 +59,7 @@ class AcademicOverviewPage extends StatelessWidget {
               const SizedBox(width: 4),
               Semantics(
                 label: 'Toggle tema gelap',
-                child: Switch.adaptive(
-                  value: isDark,
-                  onChanged: onDarkChanged,
-                ),
+                child: Switch.adaptive(value: isDark, onChanged: onDarkChanged),
               ),
               const SizedBox(width: 12),
             ],
@@ -87,11 +84,13 @@ class AcademicOverviewPage extends StatelessWidget {
                     children: [
                       CircleAvatar(
                         radius: 35,
-                        backgroundColor: Theme.of(context).colorScheme.onPrimary,
+                        backgroundColor: Theme.of(context)
+                            .colorScheme
+                            .onPrimary,
                         child: Icon(
-                          Icons.person, 
-                          size: 40, 
-                          color: Theme.of(context).colorScheme.primary
+                          Icons.person,
+                          size: 40,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -101,17 +100,23 @@ class AcademicOverviewPage extends StatelessWidget {
                           children: [
                             Text(
                               'Ahmad Falahi',
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.onPrimaryContainer,
-                              ),
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onPrimaryContainer,
+                                  ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               'Information Technology\nPoliteknik Negeri Malang',
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.onPrimaryContainer,
-                              ),
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onPrimaryContainer,
+                                  ),
                             ),
                           ],
                         ),
@@ -120,55 +125,58 @@ class AcademicOverviewPage extends StatelessWidget {
                   ),
                 ),
               ),
-              
+
               const SizedBox(height: 24),
-              
+
               Semantics(
                 header: true,
                 child: Text(
                   'Statistik Akademik',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
-              
+
               const SizedBox(height: 12),
-              
+
               LayoutBuilder(
                 builder: (context, constraints) {
                   // 2. Menggunakan konstanta breakpoint
-                  final columns = constraints.maxWidth >= kWideBreakpoint ? 2 : 1;
+                  final columns = constraints.maxWidth >= kWideBreakpoint
+                      ? 2
+                      : 1;
                   return GridView.count(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     crossAxisCount: columns,
                     crossAxisSpacing: 16,
                     mainAxisSpacing: 16,
-                    childAspectRatio: constraints.maxWidth >= kWideBreakpoint ? 2.5 : 3.0,
+                    childAspectRatio: constraints.maxWidth >= kWideBreakpoint
+                        ? 2.5
+                        : 3.0,
                     children: const [
                       // 3. Menggunakan widget reusable bernama InfoCard
                       InfoCard(
-                        title: 'IPK', 
-                        value: '3.85', 
+                        title: 'IPK',
+                        value: '3.85',
                         icon: Icons.school,
                         semanticLabel: 'Indeks Prestasi Kumulatif 3.85',
                       ),
                       InfoCard(
-                        title: 'SKS Selesai', 
-                        value: '84', 
+                        title: 'SKS Selesai',
+                        value: '84',
                         icon: Icons.library_books,
                         semanticLabel: 'Total SKS yang telah diselesaikan 84',
                       ),
                       InfoCard(
-                        title: 'Kehadiran', 
-                        value: '95%', 
+                        title: 'Kehadiran',
+                        value: '95%',
                         icon: Icons.check_circle,
                         semanticLabel: 'Persentase Kehadiran 95 persen',
                       ),
                       InfoCard(
-                        title: 'Tugas Aktif', 
-                        value: '3', 
+                        title: 'Tugas Aktif',
+                        value: '3',
                         icon: Icons.assignment,
                         semanticLabel: 'Ada 3 tugas aktif yang belum selesai',
                       ),
@@ -187,13 +195,13 @@ class AcademicOverviewPage extends StatelessWidget {
 // 4. Widget yang diekstrak dan diubah namanya menjadi InfoCard
 class InfoCard extends StatelessWidget {
   const InfoCard({
-    required this.title, 
-    required this.value, 
+    required this.title,
+    required this.value,
     required this.icon,
     required this.semanticLabel,
     super.key,
   });
-  
+
   final String title;
   final String value;
   final IconData icon;
@@ -220,9 +228,9 @@ class InfoCard extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              icon, 
-              size: 40, 
-              color: Theme.of(context).colorScheme.onSecondaryContainer
+              icon,
+              size: 40,
+              color: Theme.of(context).colorScheme.onSecondaryContainer,
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -231,18 +239,18 @@ class InfoCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    title, 
+                    title,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSecondaryContainer,
-                    )
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    value, 
+                    value,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.onSecondaryContainer,
-                    )
+                    ),
                   ),
                 ],
               ),

@@ -9,9 +9,7 @@ class ProfileApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: Center(child: ProfileCard()),
-      ),
+      home: Scaffold(body: Center(child: ProfileCard())),
     );
   }
 }
@@ -39,23 +37,29 @@ class ProfileCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: const [
-                    Text('Nama Mahasiswa',
-                        style: TextStyle(fontWeight: FontWeight.bold)),
-                    Text('...ketik nama Anda di sini...'),
+                    Text(
+                      'Nama Mahasiswa',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    Text('Ahmad Falahi'),
                   ],
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          const Row(children: [
-            Expanded(child: Text('NIM')),
-            Text('...ketik NIM Anda di sini...'),
-          ]),
-          const Row(children: [
-            Expanded(child: Text('Kelas')),
-            Text('...ketik kelas Anda di sini...'),
-          ]),
+          const Row(
+            children: [
+              Expanded(child: Text('NIM')),
+              Text('244107020152'),
+            ],
+          ),
+          const Row(
+            children: [
+              Expanded(child: Text('Kelas')),
+              Text('TI-3A'),
+            ],
+          ),
         ],
       ),
     );
