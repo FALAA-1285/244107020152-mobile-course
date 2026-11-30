@@ -3,6 +3,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../providers/auth_provider.dart';
 import '../routes.dart';
 
@@ -36,15 +37,17 @@ class HomePage extends ConsumerWidget {
               const SizedBox(height: 24),
               FutureBuilder<String?>(
                 future: Firebase.apps.isNotEmpty
-                    ? FirebaseMessaging.instance.getToken().catchError((_) => null)
+                    ? FirebaseMessaging.instance.getToken().catchError(
+                        (_) => null,
+                      )
                     : Future.value(null),
                 builder: (context, snapshot) {
                   final token = snapshot.data;
                   final displayToken = (token != null && token.length >= 12)
                       ? '${token.substring(0, 12)}...'
                       : (Firebase.apps.isNotEmpty
-                          ? 'Memuat token...'
-                          : 'Firebase belum terhubung (google-services.json)');
+                            ? 'Memuat token...'
+                            : 'Firebase belum terhubung (google-services.json)');
                   return Card(
                     child: Padding(
                       padding: const EdgeInsets.all(12.0),

@@ -9,9 +9,7 @@ class AnnouncementPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Pengumuman')),
-      body: Center(
-        child: Text('Pengumuman ID: $id'),
-      ),
+      body: Center(child: Text('Pengumuman ID: $id')),
     );
   }
 }

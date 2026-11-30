@@ -86,6 +86,35 @@ Aplikasi dalam kondisi minimize (menekan Home), memunculkan banner notifikasi si
 
 ---
 
+### Testing dan Pemeriksaan Ulang
+Perbaikan yang dilakukan saat pemeriksaan ulang (agar kode sesuai checklist codelab dan isi laporan ini):
+
+| Temuan | Sebelum | Sesudah |
+|---|---|---|
+| Token FCM ter-log penuh | `debugPrint('FCM Token: $token')` | Hanya 12 karakter pertama lewat `maskToken()` |
+| `onTokenRefresh` tidak sampai ke backend | Callback hanya mencetak token | `DeviceRepository.register()` mengirim `POST /devices` dengan `fcm_token` dan `platform` (gagal kirim hanya dicatat, aplikasi tetap jalan) |
+| Refresh token bisa berulang tanpa batas | Request ulang yang tetap 401 memicu refresh lagi | Penanda `auth_retried`: refresh **satu kali**, gagal → `store.clear()` (paksa login ulang) |
+| Test sesi hanya menguji objek palsu | `FakeTokenStore` buatan test, tidak menyentuh kode aplikasi | Test memakai `TokenStore` asli (mock `flutter_secure_storage`), `authStateProvider`, dan `buildApiClient` dengan server palsu |
+| `widget_test.dart` kosong | *Smoke test* tanpa isi | Test halaman pengumuman deep link `/pengumuman/3` |
+
+```text
+PS ...\06-week-6-authentication-security-fcm\Source Code\campus_notify> flutter analyze
+Analyzing campus_notify...
+No issues found!
+
+PS ...\06-week-6-authentication-security-fcm\Source Code\campus_notify> flutter test
+00:00 +0: routeFromMessage menangani route kosong dan tanpa slash
+00:00 +1: data payload membawa id pengumuman
+00:00 +2: provider auth membaca status login dari token
+00:00 +3: refresh gagal -> sesi dibersihkan (paksa login ulang)
+00:00 +4: 401 berulang: refresh hanya sekali lalu sesi dibersihkan
+00:00 +5: maskToken tidak pernah menampilkan token penuh
+00:00 +6: halaman pengumuman menampilkan id dari deep link
+00:00 +7: All tests passed!
+```
+
+---
+
 ### AI Challenge
 
 #### 1. Prompt Awal
@@ -121,7 +150,7 @@ Namun, terdapat kelemahan pada draf AI:
 - [x] **Apakah klik dari ketiga state (foreground/background/terminated) masuk ke rute yang benar?**
   Ya. Tervalidasi melalui tabel matriks pengujian dan unit test `routeFromMessage`.
 - [x] **Apakah token/secret tidak di-hardcode dan tidak di-log penuh?**
-  Ya. Token disimpan di `FlutterSecureStorage` dan hanya ditampilkan terpotong (`token.substring(0, 12)...`) demi keamanan.
+  Ya. Token disimpan di `FlutterSecureStorage`, ditampilkan terpotong (`token.substring(0, 12)...`), dan di log pun hanya potongan lewat `maskToken()` (versi awal masih mencetak token penuh, diperbaiki saat pemeriksaan ulang).
 
 #### 4. Keputusan Final & Alasan Mahasiswa
 **Keputusan**: Mengadopsi arsitektur asinkron yang disarankan AI dengan melakukan perbaikan:

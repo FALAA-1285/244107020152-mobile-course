@@ -1,7 +1,13 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import 'data/api_client.dart';
+import 'data/auth_repository.dart';
+import 'data/device_repository.dart';
+import 'data/token_store.dart';
 
 import 'messaging/push_service.dart';
 import 'pages/announcement_page.dart';
@@ -29,18 +35,14 @@ void main() async {
   final container = ProviderContainer();
 
   final authRefreshListenable = ValueNotifier<int>(0);
-  container.listen<AsyncValue<bool>>(
-    authStateProvider,
-    (previous, next) {
-      authRefreshListenable.value++;
-    },
-  );
+  container.listen<AsyncValue<bool>>(authStateProvider, (previous, next) {
+    authRefreshListenable.value++;
+  });
 
   final router = GoRouter(
     refreshListenable: authRefreshListenable,
     redirect: (context, state) {
-      final loggedIn =
-          container.read(authStateProvider).value ?? false;
+      final loggedIn = container.read(authStateProvider).value ?? false;
 
       final goingLogin = state.matchedLocation == AppRoutes.login;
       if (!loggedIn && !goingLogin) return AppRoutes.login;
@@ -48,8 +50,14 @@ void main() async {
       return null;
     },
     routes: [
-      GoRoute(path: AppRoutes.login, builder: (context, state) => const LoginPage()),
-      GoRoute(path: AppRoutes.home, builder: (context, state) => const HomePage()),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => const HomePage(),
+      ),
       GoRoute(
         path: AppRoutes.announcement,
         builder: (context, state) =>
@@ -62,9 +70,19 @@ void main() async {
     try {
       listenForeground((route) => router.go(route));
       await handleTerminated((route) => router.go(route));
+      // onTokenRefresh -> token baru dikirim ke backend (POST /devices).
+      final devices = DeviceRepository(
+        buildApiClient(TokenStore(), AuthRepository()),
+      );
       await initFcmToken(
         onToken: (token) async {
-          debugPrint('FCM Token: $token');
+          // Token penuh tidak pernah di-log; hanya 12 karakter pertama.
+          debugPrint('FCM token diperbarui: ${maskToken(token)}');
+          try {
+            await devices.register(token, platform: defaultTargetPlatform.name);
+          } catch (e) {
+            debugPrint('Gagal mengirim token ke POST /devices: $e');
+          }
         },
       );
     } catch (e) {
@@ -87,8 +105,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      routerConfig: router,
-    );
+    return MaterialApp.router(routerConfig: router);
   }
 }
