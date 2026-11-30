@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
 import '../data/local/note.dart';
 import '../data/repositories/note_repository.dart';
+import '../data/sync.dart';
+import '../widgets/note_tile.dart';
 
 final noteRepositoryProvider = Provider((ref) => NoteRepository());
 
-final noteListProvider =
-    AsyncNotifierProvider<NoteListNotifier, List<Note>>(NoteListNotifier.new);
+final noteListProvider = AsyncNotifierProvider<NoteListNotifier, List<Note>>(
+  NoteListNotifier.new,
+);
 
 class NoteListNotifier extends AsyncNotifier<List<Note>> {
   @override
-  Future<List<Note>> build() =>
-      ref.watch(noteRepositoryProvider).fetchNotes();
+  Future<List<Note>> build() => ref.watch(noteRepositoryProvider).fetchNotes();
 
   Future<void> add(String title, String body) async {
     await ref.read(noteRepositoryProvider).addNote(title: title, body: body);
@@ -30,17 +34,6 @@ final dirtyCountProvider = FutureProvider<int>((ref) async {
   final repo = ref.watch(noteRepositoryProvider);
   return repo.countDirty();
 });
-
-/// Simulasi sinkronisasi catatan kotor (dirty)
-Future<int> syncNotes(NoteRepository repo) async {
-  final dirtyCount = await repo.countDirty();
-  if (dirtyCount == 0) return 0;
-  // Simulasi upload: pada project nyata, kirim tiap catatan dirty
-  // ke REST API di sini, lalu tandai bersih bila server menjawab 2xx.
-  await Future.delayed(const Duration(seconds: 1));
-  await repo.markAllSynced();
-  return dirtyCount;
-}
 
 class NotesPage extends ConsumerWidget {
   const NotesPage({super.key});
@@ -69,8 +62,10 @@ class NotesPage extends ConsumerWidget {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                                content:
-                                    Text('$synced catatan berhasil disinkron')),
+                              content: Text(
+                                '$synced catatan berhasil disinkron',
+                              ),
+                            ),
                           );
                         }
                       },
@@ -108,31 +103,23 @@ class NotesPage extends ConsumerWidget {
           ),
         ),
         data: (notes) => notes.isEmpty
-            ? const Center(child: Text('Belum ada catatan. Tekan + untuk menambah.'))
+            ? const Center(
+                child: Text('Belum ada catatan. Tekan + untuk menambah.'),
+              )
             : ListView.builder(
                 itemCount: notes.length,
                 itemBuilder: (context, index) {
                   final note = notes[index];
-                  return ListTile(
-                    leading: note.dirty
-                        ? const Icon(Icons.cloud_off, color: Colors.orange)
-                        : const Icon(Icons.cloud_done, color: Colors.green),
-                    title: Text(note.title),
-                    subtitle: Text(
-                      note.body.isNotEmpty
-                          ? note.body
-                          : 'Diperbarui: ${note.updatedAt.toLocal()}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () {
-                        if (note.id != null) {
-                          ref.read(noteListProvider.notifier).remove(note.id!);
-                        }
-                      },
-                    ),
+                  return NoteTile(
+                    note: note,
+                    onTap: note.id == null
+                        ? null
+                        : () => context.push('/note/${note.id}'),
+                    onDelete: note.id == null
+                        ? null
+                        : () => ref
+                              .read(noteListProvider.notifier)
+                              .remove(note.id!),
                   );
                 },
               ),

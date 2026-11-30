@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../data/prefs.dart';
 
 final prefsRepositoryProvider = Provider((ref) => PrefsRepository());
-final darkModeProvider =
-    AsyncNotifierProvider<DarkModeNotifier, bool>(DarkModeNotifier.new);
+final darkModeProvider = AsyncNotifierProvider<DarkModeNotifier, bool>(
+  DarkModeNotifier.new,
+);
 
 class DarkModeNotifier extends AsyncNotifier<bool> {
   @override
-  Future<bool> build() =>
-      ref.watch(prefsRepositoryProvider).getDarkMode();
+  Future<bool> build() => ref.watch(prefsRepositoryProvider).getDarkMode();
 
   Future<void> toggle() async {
     final next = !(state.value ?? false);
@@ -46,8 +47,7 @@ class SettingsPage extends ConsumerWidget {
               title: const Text('Mode Gelap'),
               subtitle: Text(isDark ? 'Aktif' : 'Nonaktif'),
               value: isDark,
-              onChanged: (_) =>
-                  ref.read(darkModeProvider.notifier).toggle(),
+              onChanged: (_) => ref.read(darkModeProvider.notifier).toggle(),
             ),
           ),
           const Divider(),

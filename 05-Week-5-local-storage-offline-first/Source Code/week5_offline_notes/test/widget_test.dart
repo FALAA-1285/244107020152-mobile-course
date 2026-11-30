@@ -1,30 +1,70 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:week5_offline_notes/data/local/note.dart';
 import 'package:week5_offline_notes/main.dart';
+import 'package:week5_offline_notes/pages/notes_page.dart';
+
+import 'fake_note_repository.dart';
+
+Future<FakeNoteRepository> _pumpApp(WidgetTester tester) async {
+  SharedPreferences.setMockInitialValues({});
+  final repo = FakeNoteRepository(
+    items: [
+      Note(
+        id: 1,
+        title: 'Belanja',
+        body: 'Beras',
+        updatedAt: DateTime(2026, 10, 2),
+        dirty: true,
+      ),
+      Note(id: 2, title: 'Jadwal UTS', updatedAt: DateTime(2026, 10, 1)),
+    ],
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [noteRepositoryProvider.overrideWithValue(repo)],
+      child: const MyApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return repo;
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('daftar catatan menampilkan badge belum tersinkron', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Belanja'), findsOneWidget);
+    expect(find.text('Jadwal UTS'), findsOneWidget);
+    // Hanya catatan dirty yang diberi badge, dan AppBar menampilkan jumlahnya.
+    expect(find.byKey(const Key('dirty-badge')), findsOneWidget);
+    expect(find.text('1 belum sync'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('sync membuat badge dirty kembali 0', (tester) async {
+    await _pumpApp(tester);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('1 belum sync'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('dirty-badge')), findsNothing);
+    expect(find.text('1 catatan berhasil disinkron'), findsOneWidget);
+  });
+
+  testWidgets('tap catatan membuka detail /note/:id dari repository', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+
+    await tester.tap(find.text('Jadwal UTS'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Status: tersinkron'), findsOneWidget);
+    expect(find.text('(tanpa isi)'), findsOneWidget);
   });
 }

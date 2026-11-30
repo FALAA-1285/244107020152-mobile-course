@@ -63,7 +63,7 @@ Aplikasi Flutter Offline Notes: CRUD catatan + preferensi tema. Bandingkan Share
 #### 2. Output Awal AI
 AI merespons dengan membandingkan keempat storage secara mendetail, di mana AI merekomendasikan **SharedPreferences** khusus untuk preferensi tema dan sangat menyarankan **Drift** (keluarga SQLite) untuk daftar catatan karena memiliki kelebihan berupa dukungan reaktivitas Stream (`.watch()`) yang membuat UI *real-time*, ditambah *Type-Safety* saat *compile-time*. 
 
-AI juga menyediakan tabel skema untuk mekanisme *Offline-First* yang mencakup kolom `sync_status` (sebagai *dirty flag*), `updated_at`, dan `is_deleted`. (Tabel komparasi lengkap serta skema telah disimpan pada dokumen terpisah di dalam folder `docs/ai_recommendation.md`).
+AI juga menyediakan tabel skema untuk mekanisme *Offline-First* yang mencakup kolom `sync_status` (sebagai *dirty flag*), `updated_at`, dan `is_deleted`. (Tabel komparasi lengkap serta skema disimpan di [`docs/ai_recommendation.md`](docs/ai_recommendation.md)).
 
 #### 3. AI Verification Checklist
 - [x] **Apakah AI menempatkan daftar catatan di SharedPreferences?**
@@ -79,6 +79,46 @@ AI juga menyediakan tabel skema untuk mekanisme *Offline-First* yang mencakup ko
 **Kombinasi yang Dipilih**: SharedPreferences + SQLite (sqflite murni)
 **Alasan Praktikal (Sesuai Codelab)**: 
 Meskipun AI merekomendasikan Drift untuk kemudahan *Stream*, saya tetap memutuskan menggunakan **SharedPreferences + SQLite (sqflite)**. SharedPreferences dirasa yang paling pas untuk preferensi tema. Sedangkan untuk CRUD, sqflite murni merupakan standar fundamental industri untuk berinteraksi dengan database relasional (SQL) di mobile. Untuk aplikasi dengan *scope* belajar dan skala yang belum masif, sqflite jauh lebih efisien di-setup tanpa butuh *overhead library tambahan* (seperti `build_runner` / code generator dari Drift), dan sudah cukup andal dipadukan dengan arsitektur *provider/repository* yang terpisah untuk me-refresh data UI.
+
+---
+### Refactoring Challenge
+1. **`NoteTile`** (`lib/widgets/note_tile.dart`): baris catatan diekstrak menjadi widget sendiri dan menampilkan badge **"belum tersinkron"** bila `dirty == true`.
+2. **`lib/data/sync.dart`**: model `Post`, cache posts (`readCachedPosts`, `saveCachedPosts`, `cachedPostsProvider`, `forceOfflineProvider`), dan `syncNotes` dipindahkan dari `main.dart`/`notes_page.dart` sehingga `NoteRepository` fokus pada CRUD. Aturan konflik yang dipakai: **last-write-wins berdasarkan `updated_at`**.
+3. **Detail catatan dengan GoRouter** (`/note/:id`, `lib/pages/note_detail_page.dart`): dibaca langsung dari repository lokal lewat `NoteRepository.getNote(id)`, bukan dari state halaman list. Id non-angka menampilkan "Catatan tidak ditemukan.".
+
+Perbaikan kecil lain: `markOpenedNow()` sebelumnya dipanggil di setiap `build()` `MyApp`; sekarang hanya sekali di `initState`.
+
+| NoteTile + badge | Detail `/note/:id` |
+|---|---|
+| ![alt text](screenshots/refactor-01-note-tile-badge.png) | ![alt text](screenshots/refactor-02-detail-note-gorouter.png) |
+
+> Dua gambar ini dirender dari widget aplikasi melalui `screenshot_test/` dengan repository palsu.
+
+---
+### Testing
+| File | Test |
+|---|---|
+| `test/note_test.dart` | `fromMap` aman untuk field hilang, flag dirty bertahan saat serialisasi, provider sukses & error dengan `FakeNoteRepository`, `syncNotes` membuat jumlah dirty kembali 0 |
+| `test/widget_test.dart` | Badge "belum tersinkron" + "1 belum sync", tombol sync mengosongkan badge, tap catatan membuka detail `/note/:id` |
+
+> Perbaikan saat pemeriksaan ulang: `note_test.dart` sebelumnya memakai `notesProvider` dan `noteRepositoryProvider` tanpa import yang benar sehingga **gagal dikompilasi**, dan `widget_test.dart` masih *Counter increments smoke test* bawaan template. Keduanya kini menguji kode aplikasi dengan repository palsu (tanpa SQLite sungguhan).
+
+```text
+PS ...\05-Week-5-local-storage-offline-first\Source Code\week5_offline_notes> flutter analyze
+Analyzing week5_offline_notes...
+No issues found! (ran in 2.6s)
+
+PS ...\05-Week-5-local-storage-offline-first\Source Code\week5_offline_notes> flutter test
+00:00 +0: fromMap aman terhadap field yang hilang
+00:00 +1: flag dirty bertahan pada serialisasi
+00:00 +2: provider sukses dengan repository palsu
+00:00 +3: provider error dengan repository palsu
+00:00 +4: syncNotes mengirim catatan dirty lalu badge kembali 0
+00:01 +5: daftar catatan menampilkan badge belum tersinkron
+00:02 +6: sync membuat badge dirty kembali 0
+00:02 +7: tap catatan membuka detail /note/:id dari repository
+00:02 +8: All tests passed!
+```
 
 ---
 ### Refleksi
