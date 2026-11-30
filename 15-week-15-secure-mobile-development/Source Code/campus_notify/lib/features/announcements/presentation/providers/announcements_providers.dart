@@ -20,14 +20,16 @@ final getAnnouncementDetailProvider = Provider<GetAnnouncementDetail>((ref) {
 
 final announcementsProvider = FutureProvider<List<Announcement>>((ref) async {
   final result = await ref.watch(getAnnouncementsProvider).call();
-  if (result.failure != null) throw Exception(result.failure!.message);
+  // Failure diteruskan apa adanya; UI hanya menampilkan failure.message.
+  if (result.failure != null) throw result.failure!;
   return result.announcements;
 });
 
 final announcementDetailProvider = FutureProvider.family<Announcement?, String>(
   (ref, id) async {
     final result = await ref.watch(getAnnouncementDetailProvider).call(id);
-    if (result.failure != null) throw Exception(result.failure!.message);
+    // Failure diteruskan apa adanya; UI hanya menampilkan failure.message.
+    if (result.failure != null) throw result.failure!;
     return result.announcement;
   },
 );

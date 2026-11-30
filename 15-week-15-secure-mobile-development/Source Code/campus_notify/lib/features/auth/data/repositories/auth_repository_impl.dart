@@ -19,8 +19,8 @@ class AuthRepositoryImpl implements AuthRepository {
     }
     return (
       session: AuthSession(
-        access: 'mock-access-for-',
-        refresh: 'mock-refresh-for-',
+        access: 'mock-access-for-$email',
+        refresh: 'mock-refresh-for-$email',
       ),
       failure: null,
     );
@@ -37,6 +37,10 @@ class AuthRepositoryImpl implements AuthRepository {
         failure: const AuthFailure('Refresh token hilang'),
       );
     }
-    return (renewedToken: 'mock-access-renewed-', failure: null);
+    return (
+      renewedToken:
+          'mock-access-renewed-${DateTime.now().millisecondsSinceEpoch}',
+      failure: null,
+    );
   }
 }

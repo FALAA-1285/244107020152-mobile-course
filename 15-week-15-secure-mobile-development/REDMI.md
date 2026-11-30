@@ -206,7 +206,7 @@ Temuan prioritas tinggi **SEC-002** (loop refresh) direfactor: `TokenStore` menj
 | Unit | `SecureTokenStore` (simpan, logout → `null`, `clear` tidak menghapus data lain), `SafeLog.redact`, `AppConfig.requireHttps`, allow-list route |
 | Unit (jaringan palsu) | Interceptor: 401 terus-menerus, 401 → sukses setelah refresh, refresh gagal, 403 tanpa refresh, base URL http ditolak |
 | Integrasi lokal (TLS nyata) | Pinning: CA ter-pin diterima, CA penyerang ditolak, pembanding HttpClient biasa |
-| Widget | Login tanpa kredensial bawaan, kata sandi tersembunyi, login memakai input pengguna, pesan gagal generik, `FLAG_SECURE` enable/disable |
+| Widget | Login tanpa kredensial bawaan, kata sandi tersembunyi, login memakai input pengguna, pesan gagal generik, `FLAG_SECURE` enable/disable, halaman pengumuman menampilkan ID & pesan `Failure` |
 | Uji negatif | 401/403, token dicabut (refresh gagal), route berbahaya, URL http |
 
 Unit test tidak membuktikan keamanan perangkat; konfigurasi Android tetap perlu dicek pada APK dan perangkat nyata.
@@ -222,40 +222,42 @@ PS ...\15-week-15-secure-mobile-development\Source Code\campus_notify> flutter t
 00:00 +1: GetAnnouncements usecase menangani failure saat repository gagal
 00:00 +2: GetAnnouncementDetail usecase mengembalikan detail pengumuman yang sesuai
 00:00 +3: GetAnnouncementDetail usecase mengembalikan failure saat id kosong atau spasi
-00:01 +4: 401 terus-menerus: refresh hanya sekali, sesi dibersihkan
-00:01 +5: 401 lalu sukses setelah refresh: request diulang dengan token baru
-00:01 +6: refresh gagal: token dihapus dan sesi kedaluwarsa
-00:01 +7: 403 tidak memicu refresh (bukan masalah autentikasi)
-00:01 +8: base URL http ditolak
-00:02 +9: routeFromMessage (allow-list payload push) route sah diterima, tanpa slash dinormalisasi
-00:02 +10: routeFromMessage (allow-list payload push) route di luar allow-list dikembalikan ke beranda
-00:02 +11: SecureTokenStore menyimpan dan membaca token
-00:02 +12: SecureTokenStore logout menghapus token sehingga readAccess null
-00:02 +13: SecureTokenStore clear hanya menghapus kunci sesi, bukan data lain
-00:02 +14: LoginUser usecase berhasil mengembalikan session saat kredensial valid
-00:02 +15: LoginUser usecase mengembalikan failure saat password terlalu pendek
-00:03 +16: formatDate mengembalikan tanda strip jika date null
-00:03 +17: formatDate memformat DateTime menjadi YYYY-MM-DD secara presisi
-00:03 +18: routeFromMessage menambahkan leading slash jika belum ada
-00:03 +19: routeFromMessage mempertahankan route jika sudah ada leading slash
-00:03 +20: routeFromMessage mengembalikan default slash jika route kosong atau null
-00:08 +21: tidak ada kredensial bawaan: tombol login tanpa input ditolak
-00:09 +22: kata sandi disembunyikan
-00:09 +23: login memakai input pengguna dan menyimpan token
-00:09 +24: login gagal menampilkan pesan generik
-00:09 +25: layar login mengaktifkan FLAG_SECURE dan melepasnya saat ditutup
-00:10 +26: asset api_ca.pem sama dengan CA yang di-pin
-00:10 +27: server dengan sertifikat dari CA ter-pin diterima
-00:10 +28: server dengan sertifikat CA lain (MITM) ditolak
-00:10 +29: HttpClient biasa juga menolak CA asing (pembanding)
-00:11 +30: SafeLog.redact menyamarkan header Authorization Bearer
-00:11 +31: SafeLog.redact menyamarkan JWT di mana pun
-00:11 +32: SafeLog.redact menyamarkan password, token, dan api key dalam pasangan key=value
-00:11 +33: SafeLog.redact menyamarkan email
-00:11 +34: SafeLog.redact pesan biasa tidak berubah
-00:11 +35: AppConfig.requireHttps default base URL memakai https
-00:11 +36: AppConfig.requireHttps menolak http dan URL rusak
-00:11 +37: All tests passed!
+00:00 +4: halaman pengumuman menampilkan id dan detail lewat use case
+00:01 +5: id kosong menampilkan pesan Failure, bukan exception mentah
+00:02 +6: 401 terus-menerus: refresh hanya sekali, sesi dibersihkan
+00:02 +7: 401 lalu sukses setelah refresh: request diulang dengan token baru
+00:02 +8: refresh gagal: token dihapus dan sesi kedaluwarsa
+00:02 +9: 403 tidak memicu refresh (bukan masalah autentikasi)
+00:02 +10: base URL http ditolak
+00:02 +11: routeFromMessage (allow-list payload push) route sah diterima, tanpa slash dinormalisasi
+00:02 +12: routeFromMessage (allow-list payload push) route di luar allow-list dikembalikan ke beranda
+00:02 +13: SecureTokenStore menyimpan dan membaca token
+00:02 +14: SecureTokenStore logout menghapus token sehingga readAccess null
+00:02 +15: SecureTokenStore clear hanya menghapus kunci sesi, bukan data lain
+00:02 +16: LoginUser usecase berhasil mengembalikan session saat kredensial valid
+00:02 +17: LoginUser usecase mengembalikan failure saat password terlalu pendek
+00:03 +18: formatDate mengembalikan tanda strip jika date null
+00:03 +19: formatDate memformat DateTime menjadi YYYY-MM-DD secara presisi
+00:03 +20: routeFromMessage menambahkan leading slash jika belum ada
+00:03 +21: routeFromMessage mempertahankan route jika sudah ada leading slash
+00:03 +22: routeFromMessage mengembalikan default slash jika route kosong atau null
+00:03 +23: tidak ada kredensial bawaan: tombol login tanpa input ditolak
+00:04 +24: kata sandi disembunyikan
+00:04 +25: login memakai input pengguna dan menyimpan token
+00:04 +26: login gagal menampilkan pesan generik
+00:04 +27: layar login mengaktifkan FLAG_SECURE dan melepasnya saat ditutup
+00:05 +28: asset api_ca.pem sama dengan CA yang di-pin
+00:05 +29: server dengan sertifikat dari CA ter-pin diterima
+00:05 +30: server dengan sertifikat CA lain (MITM) ditolak
+00:05 +31: HttpClient biasa juga menolak CA asing (pembanding)
+00:05 +32: SafeLog.redact menyamarkan header Authorization Bearer
+00:05 +33: SafeLog.redact menyamarkan JWT di mana pun
+00:05 +34: SafeLog.redact menyamarkan password, token, dan api key dalam pasangan key=value
+00:05 +35: SafeLog.redact menyamarkan email
+00:05 +36: SafeLog.redact pesan biasa tidak berubah
+00:05 +37: AppConfig.requireHttps default base URL memakai https
+00:05 +38: AppConfig.requireHttps menolak http dan URL rusak
+00:05 +39: All tests passed!
 ```
 
 ---
