@@ -17,13 +17,25 @@ class MyApp extends StatelessWidget {
             children: [
               Icon(Icons.school, size: 72),
               SizedBox(height: 16),
-              Text('Ahmad Falahi', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+              Text(
+                'Ahmad Falahi',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
               SizedBox(height: 8),
               Text('NIM: 244107020152', style: TextStyle(fontSize: 16)),
               SizedBox(height: 4),
-              Text('Pemrograman Mobile — Minggu 1', style: TextStyle(fontSize: 16)),
+              Text(
+                'Pemrograman Mobile — Minggu 1',
+                style: TextStyle(fontSize: 16),
+              ),
               SizedBox(height: 4),
-              Text('Jurusan Teknologi Informasi — Politeknik Negeri Malang', style: TextStyle(fontSize: 14, color: Color.fromARGB(255, 41, 20, 165))),
+              Text(
+                'Jurusan Teknologi Informasi — Politeknik Negeri Malang',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Color.fromARGB(255, 41, 20, 165),
+                ),
+              ),
             ],
           ),
         ),
