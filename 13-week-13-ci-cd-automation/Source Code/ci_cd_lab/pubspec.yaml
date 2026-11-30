@@ -1,0 +1,25 @@
+name: ci_cd_lab
+description: "Week 13 - CI/CD & Automation: aplikasi daftar tugas dengan pipeline GitHub Actions."
+publish_to: 'none'
+
+# Format: MAJOR.MINOR.PATCH+BUILD_NUMBER
+# 1.1.0 = fitur kompatibel baru (pipeline CI + info versi), build ke-2.
+version: 1.1.0+2
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
