@@ -1,9 +1,8 @@
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../messaging/push_service.dart';
 import '../../../../routes.dart';
 import '../providers/auth_providers.dart';
 
@@ -12,6 +11,14 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final displayToken = ref
+        .watch(fcmTokenPreviewProvider)
+        .when(
+          loading: () => 'Memuat token...',
+          error: (_, _) => 'Token tidak tersedia',
+          data: (masked) => masked ?? 'Firebase belum terhubung',
+        );
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Home'),
@@ -35,38 +42,23 @@ class HomePage extends ConsumerWidget {
                 child: const Text('Lihat Pengumuman'),
               ),
               const SizedBox(height: 24),
-              FutureBuilder<String?>(
-                future: Firebase.apps.isNotEmpty
-                    ? FirebaseMessaging.instance.getToken().catchError(
-                        (_) => null,
-                      )
-                    : Future.value(null),
-                builder: (context, snapshot) {
-                  final token = snapshot.data;
-                  final displayToken = (token != null && token.length >= 12)
-                      ? '...'
-                      : (Firebase.apps.isNotEmpty
-                            ? 'Memuat token...'
-                            : 'Firebase belum terhubung');
-                  return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: Column(
-                        children: [
-                          const Text(
-                            'Debug FCM Token (Terpotong):',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            displayToken,
-                            style: const TextStyle(fontFamily: 'monospace'),
-                          ),
-                        ],
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'Debug FCM Token (Terpotong):',
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                    ),
-                  );
-                },
+                      const SizedBox(height: 8),
+                      Text(
+                        displayToken,
+                        style: const TextStyle(fontFamily: 'monospace'),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),

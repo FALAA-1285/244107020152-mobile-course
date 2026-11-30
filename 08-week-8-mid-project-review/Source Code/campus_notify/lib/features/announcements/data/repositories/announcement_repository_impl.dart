@@ -29,7 +29,7 @@ class AnnouncementRepositoryImpl implements AnnouncementRepository {
     } catch (e) {
       return (
         announcements: const <Announcement>[],
-        failure: LocalFailure('Gagal memuat daftar pengumuman: '),
+        failure: LocalFailure('Gagal memuat daftar pengumuman: $e'),
       );
     }
   }
@@ -40,14 +40,14 @@ class AnnouncementRepositoryImpl implements AnnouncementRepository {
     try {
       final item = AnnouncementModel(
         id: id,
-        title: 'Detail Pengumuman #',
-        body: 'Rincian pengumuman jadwal kuliah untuk ID .',
+        title: 'Detail Pengumuman #$id',
+        body: 'Rincian pengumuman jadwal kuliah untuk ID $id.',
       );
       return (announcement: item.toEntity(), failure: null);
     } catch (e) {
       return (
         announcement: null,
-        failure: LocalFailure('Gagal memuat detail pengumuman: '),
+        failure: LocalFailure('Gagal memuat detail pengumuman: $e'),
       );
     }
   }

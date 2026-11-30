@@ -50,6 +50,9 @@ Empat pertanyaan: aset apa, pelaku siapa, jalur serangan apa, kontrol apa. Prior
 Objek: **campus_notify minggu 8** (proyek sendiri). Hasil hardening: `Source Code/campus_notify` versi `1.2.0+4`. Folder `android/` minggu 8 tidak ada di repository, sehingga diregenerasi dengan `flutter create --platforms=android .` lalu di-hardening.
 
 #### Bukti awal (sebelum) – kode minggu 8 dijalankan apa adanya
+
+> Catatan: kode minggu 8 yang direview di sini adalah versi commit `81b68d8` (sebelum pemeriksaan ulang minggu 1–8). Sebagian temuan (SEC-002, SEC-007, SEC-012, dan folder Android) kemudian juga diperbaiki langsung di folder minggu 8; bukti "sebelum" tetap dapat direproduksi dengan `git show 81b68d8:"08-week-8-mid-project-review/Source Code/campus_notify/lib/data/api_client.dart"`.
+
 ![alt text](screenshots/03-bukti-temuan-kode-minggu-8.png)
 
 #### Praktikum A – Penyimpanan token

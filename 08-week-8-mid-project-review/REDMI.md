@@ -138,6 +138,49 @@ d9af90b Merge branch 'main' of https://github.com/FALAA-1285/244107020152-mobile
   00:00 +16: All tests passed!
   ```
 
+### Pemeriksaan Ulang Setelah Review
+Pemeriksaan ulang menemukan masalah yang lolos dari review minggu ini, lalu diperbaiki:
+
+| Temuan | Perbaikan |
+|---|---|
+| Interpolasi `$...` hilang di beberapa file (halaman pengumuman tidak menampilkan ID, pesan error dan log kosong) | Interpolasi dikembalikan + widget test halaman pengumuman |
+| UI menampilkan `Exception: ...` mentah dari provider | Provider melempar `Failure`, UI menampilkan `failure.message` |
+| Refresh token tanpa batas saat 401 berulang | Refresh satu kali (`auth_retried`), gagal → sesi dibersihkan |
+| Token FCM ter-log/ditampilkan tanpa potongan yang konsisten, `onTokenRefresh` tidak dikirim ke backend | `maskToken()` + `POST /devices` lewat `DeviceRepository`; `HomePage` membaca token lewat `fcmTokenPreviewProvider` |
+| Test sesi hanya menguji `FakeTokenStore` buatan test; *Smoke test* kosong | Test `TokenStore`/`authStateProvider`/`buildApiClient` asli + widget test pengumuman |
+| Folder `android/` tidak lengkap di repo (tanpa manifest & Gradle) tetapi `.gradle/` dan `local.properties` (path SDK lokal) ikut ter-commit | `android/` dilengkapi dari project minggu 7 (aplikasi sama), cache Gradle & `local.properties` dikeluarkan dari repo, `.gitignore` untuk ios/macos/linux ditambahkan |
+
+```text
+PS ...\08-week-8-mid-project-review\Source Code\campus_notify> flutter analyze
+Analyzing campus_notify...
+No issues found!
+
+PS ...\08-week-8-mid-project-review\Source Code\campus_notify> dart format --output=none --set-exit-if-changed lib test
+Formatted 31 files (0 changed)
+
+PS ...\08-week-8-mid-project-review\Source Code\campus_notify> flutter test
+00:00 +0: GetAnnouncements usecase mengembalikan list pengumuman dengan repository palsu
+00:00 +1: GetAnnouncements usecase menangani failure saat repository gagal
+00:00 +2: GetAnnouncementDetail usecase mengembalikan detail pengumuman yang sesuai
+00:00 +3: GetAnnouncementDetail usecase mengembalikan failure saat id kosong atau spasi
+00:00 +4: routeFromMessage menangani route kosong dan tanpa slash
+00:00 +5: data payload membawa id pengumuman
+00:00 +6: provider auth membaca status login dari token
+00:00 +7: refresh gagal -> sesi dibersihkan (paksa login ulang)
+00:00 +8: 401 berulang: refresh hanya sekali lalu sesi dibersihkan
+00:00 +9: maskToken tidak pernah menampilkan token penuh
+00:00 +10: LoginUser usecase berhasil mengembalikan session saat kredensial valid
+00:00 +11: LoginUser usecase mengembalikan failure saat password terlalu pendek
+00:01 +12: formatDate mengembalikan tanda strip jika date null
+00:01 +13: formatDate memformat DateTime menjadi YYYY-MM-DD secara presisi
+00:01 +14: routeFromMessage menambahkan leading slash jika belum ada
+00:01 +15: routeFromMessage mempertahankan route jika sudah ada leading slash
+00:01 +16: routeFromMessage mengembalikan default slash jika route kosong atau null
+00:01 +17: halaman pengumuman menampilkan id dan detail lewat use case
+00:01 +18: id kosong menampilkan pesan Failure, bukan exception mentah
+00:02 +19: All tests passed!
+```
+
 ### 2. Otomatisasi CI (`.github/workflows/ci.yml`)
 Workflow Continuous Integration diatur pada branch `main` dan `develop` untuk menjalankan verifikasi otomatis setiap kali ada push atau Pull Request:
 1. Format code check (`dart format --set-exit-if-changed`)
