@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEC-003/SEC-004: tolak cleartext (http://) dan hanya percaya CA sistem.
+     CA pengguna (user-installed, umum dipakai untuk MITM) tidak dipercaya.
+     Pinning tingkat aplikasi dilakukan di lib/data/pinned_http.dart. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
